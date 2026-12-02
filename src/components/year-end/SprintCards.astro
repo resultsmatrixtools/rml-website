@@ -1,0 +1,62 @@
+---
+// The three sprints. Names and prices come from the CRM feed; the bullets are fixed copy.
+import { formatMoney, type Service, type ServiceFeed } from '../../lib/services';
+import { SPRINTS } from '../../lib/year-end-copy';
+import type { SprintKey } from '../../lib/year-end-dates';
+
+interface Props {
+  sprints: Record<SprintKey, Service>;
+  currency: ServiceFeed['currency'];
+  independentCheck: { slug: string; ngoFrom: number } | null;
+}
+const { sprints, currency, independentCheck } = Astro.props;
+---
+
+<section id="sprints" class="scroll-mt-24 border-b border-slate-200 bg-slate-50/60" aria-labelledby="sprints-heading">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-14">
+    <h2 id="sprints-heading" class="text-2xl font-bold tracking-tight text-brand-950 sm:text-3xl">Choose your sprint</h2>
+    <ul class="mt-8 grid gap-6 lg:grid-cols-3">
+      {
+        SPRINTS.map((copy) => {
+          const service = sprints[copy.key];
+          return (
+            <li class="flex flex-col border border-slate-200 bg-white p-6">
+              <p class="text-xs font-bold uppercase tracking-wider text-accent-700">{copy.tag}</p>
+              <h3 class="mt-2 text-xl font-bold text-brand-950">{service.name}</h3>
+              <p class="mt-4 text-3xl font-bold tabular-nums text-brand-950">{formatMoney(service.price!.standard, currency)}</p>
+              <p class="mt-1 text-sm text-slate-700">
+                {service.price!.ngo !== service.price!.standard && <>NGO {formatMoney(service.price!.ngo, currency)} · </>}
+                {copy.turnaround}
+              </p>
+              <ul class="mt-5 flex-1 space-y-2.5">
+                {copy.bullets.map((item) => (
+                  <li class="flex items-start gap-3 text-sm leading-relaxed text-slate-800">
+                    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-100 text-xs font-bold text-accent-700" aria-hidden="true">✓</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="#request"
+                data-pick-sprint={service.id}
+                class="press mt-6 block rounded bg-brand-800 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-brand-700"
+              >
+                Request this sprint<span class="sr-only">: {service.name}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+    {
+      independentCheck && (
+        <p class="mt-6 text-sm text-slate-700">
+          Only need an independent check?{' '}
+          <a href={`/consultations/${independentCheck.slug}/`} class="font-semibold text-accent-700 underline underline-offset-2 hover:text-accent-800">
+            Critical Friend Report Review, from {formatMoney(independentCheck.ngoFrom, currency)} for NGOs.
+          </a>
+        </p>
+      )
+    }
+  </div>
+</section>

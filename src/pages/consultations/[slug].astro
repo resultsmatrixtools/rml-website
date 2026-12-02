@@ -16,16 +16,22 @@ import { crmEnabled } from '../../lib/crm';
 import { PAYMENT_PROVIDER } from '../../lib/site';
 import { loadServices } from '../../lib/services-feed';
 import { deliveryLabel, formatMoney, pricesDiffer } from '../../lib/services';
+import { isSprintSlug, legacyRedirects } from '../../lib/year-end';
 
 export async function getStaticPaths() {
   const { services, currency } = await loadServices();
-  return services.map((service) => ({ params: { slug: service.slug }, props: { service, currency } }));
+  // A service renamed for the year-end season keeps its old address, which now points to the new one.
+  const moved = legacyRedirects(services).map(({ from, to }) => ({ params: { slug: from }, props: { service: null, currency, redirectTo: to } }));
+  return [...services.map((service) => ({ params: { slug: service.slug }, props: { service, currency, redirectTo: null } })), ...moved];
 }
 
-const { service, currency } = Astro.props;
+const { service: found, currency, redirectTo } = Astro.props;
+if (!found) return Astro.redirect(`/consultations/${redirectTo}/`, 301);
+const service = found;
 
 // Card needs the CRM (it starts the checkout), an explicit switch, and a fixed price.
-const cardOffered = crmEnabled && import.meta.env.PUBLIC_ONLINE_PAYMENT === 'true' && !service.quoted;
+// Year-end sprints are never paid by card: a card cannot take the 50% deposit.
+const cardOffered = crmEnabled && import.meta.env.PUBLIC_ONLINE_PAYMENT === 'true' && !service.quoted && !isSprintSlug(service.slug);
 const differs = pricesDiffer(service);
 
 const clientData = {

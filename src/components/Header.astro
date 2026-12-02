@@ -2,6 +2,8 @@
 // Site header + navigation (desktop and mobile). Acceptance-critical:
 // renders on every page via BaseLayout (BRIEF.md §8).
 import logoMark from '../assets/logo/rml-mark.svg';
+import { loadServices } from '../lib/services-feed';
+import { findSprints } from '../lib/year-end';
 
 const navItems = [
   { href: '/services/', label: 'Services' },
@@ -11,6 +13,9 @@ const navItems = [
   { href: '/resources/', label: 'Resources' },
   { href: '/consultations/', label: 'Consultations' },
 ];
+
+// Seasonal link: present only while the three year-end sprints are in the CRM feed.
+if (findSprints((await loadServices()).services)) navItems.push({ href: '/year-end-closeout/', label: 'Year End Support' });
 
 const serviceItems = [
   { href: '/services/strategy-advisory/', label: 'Strategy & Advisory' },
