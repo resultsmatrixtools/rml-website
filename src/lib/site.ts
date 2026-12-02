@@ -24,3 +24,6 @@ export const LEGAL_EFFECTIVE_DATE = 'October 26, 2026';
 
 /** Online payment provider. The legal pages read the name from here. */
 export const PAYMENT_PROVIDER = 'DimePay';
+
+/** Date of the advisory session terms a client accepts when booking. Change it whenever /consultation-terms changes. */
+export const CONSULTATION_TERMS_VERSION = '2026-12-02';

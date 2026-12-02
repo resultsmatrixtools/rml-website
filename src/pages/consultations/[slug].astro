@@ -34,9 +34,7 @@ if (sprintPage) return Astro.redirect(sprintPage, 301);
 
 // Card needs the CRM (it starts the checkout), an explicit switch, and a fixed price.
 // Year-end sprints are never paid by card: a card cannot take the 50% deposit.
-// TEMPORARY: the live payment test page offers card while the switch is still off. Remove after the test.
-const cardSwitchedOn = import.meta.env.PUBLIC_ONLINE_PAYMENT === 'true' || service.slug === 'test-consultation';
-const cardOffered = crmEnabled && cardSwitchedOn && !service.quoted && !isSprintSlug(service.slug);
+const cardOffered = crmEnabled && import.meta.env.PUBLIC_ONLINE_PAYMENT === 'true' && !service.quoted && !isSprintSlug(service.slug);
 const differs = pricesDiffer(service);
 
 const clientData = {
@@ -260,7 +258,7 @@ const sectionHeading = 'text-sm font-bold uppercase tracking-wider text-slate-60
                         <input id="pay-card" type="radio" name="payment_method" value="card" class="mt-1 accent-accent-700" />
                         <span>
                           <span class="block text-sm font-semibold text-brand-950">Pay online by card</span>
-                          <span class="mt-0.5 block text-xs text-slate-600">Secure checkout on {PAYMENT_PROVIDER}.</span>
+                          <span class="mt-0.5 block text-xs text-slate-600">Paid securely through {PAYMENT_PROVIDER}. We never see or store your card details.</span>
                         </span>
                       </label>
                     </div>
@@ -277,6 +275,34 @@ const sectionHeading = 'text-sm font-bold uppercase tracking-wider text-slate-60
 
               <div class="sm:col-span-2 pt-1">
                 <p id="book-error" hidden role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm leading-relaxed text-red-900"></p>
+                {
+                  cardOffered && (
+                    <p id="book-card-note" hidden class="mb-4 rounded-lg border border-slate-300 bg-slate-50 p-4 text-sm leading-relaxed text-slate-700">
+                      When you continue, you will leave this site and enter your card details on {PAYMENT_PROVIDER}'s secure
+                      payment page. Results Matrix does not collect, see or store your card number, expiry date or security
+                      code. We receive confirmation of your payment, including the amount and a transaction reference.
+                    </p>
+                  )
+                }
+                <div class="mb-4">
+                  <p class="text-sm font-semibold text-brand-950" data-terms-total></p>
+                  <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                    {
+                      service.quoted
+                        ? 'We reply with the scope, timeline and fee before any payment is due.'
+                        : "We confirm your delivery date once payment terms are met and your documents are complete. Cancel with at least 48 hours' notice for a refund. Fees for a delivered session are not refundable."
+                    }
+                  </p>
+                  <label for="book-terms" class="mt-3 flex items-start gap-3 text-sm leading-relaxed text-slate-800">
+                    <input id="book-terms" name="terms_accepted" type="checkbox" value="yes" required class="mt-1 size-4 shrink-0 accent-accent-700" />
+                    <span>
+                      I agree to the{' '}
+                      <a href="/consultation-terms/" target="_blank" rel="noopener" class="font-medium text-accent-700 underline underline-offset-2 hover:text-accent-800">advisory session terms</a>,
+                      including the cancellation and refund terms, and I have read the{' '}
+                      <a href="/privacy/" target="_blank" rel="noopener" class="font-medium text-accent-700 underline underline-offset-2 hover:text-accent-800">privacy policy</a>.
+                    </span>
+                  </label>
+                </div>
                 <div id="book-turnstile" class="mb-4"></div>
                 <button
                   id="book-submit"
@@ -286,9 +312,7 @@ const sectionHeading = 'text-sm font-bold uppercase tracking-wider text-slate-60
                   {service.quoted ? 'Send request' : 'Request invoice and banking details'}
                 </button>
                 <p id="book-note" class="mt-3 text-xs text-slate-500">
-                  We handle your details strictly in accordance with our{' '}
-                  <a href="/privacy/" class="font-medium text-accent-700 underline underline-offset-2 hover:text-accent-800">privacy policy</a>{' '}
-                  and the <a href="/consultation-terms/" class="font-medium text-accent-700 underline underline-offset-2 hover:text-accent-800">advisory session terms</a>.
+                  We handle your details strictly in accordance with our privacy policy.
                 </p>
               </div>
             </form>
@@ -318,6 +342,7 @@ const sectionHeading = 'text-sm font-bold uppercase tracking-wider text-slate-60
   <script>
     import { splitName, submitForm } from '../../lib/hubspot';
     import { mountTurnstile } from '../../lib/turnstile';
+    import { CONSULTATION_TERMS_VERSION, PAYMENT_PROVIDER } from '../../lib/site';
     import { getOrgType, type OrgType } from '../../lib/org-type';
     import { formatMoney, ORG_TYPES, totalFor, type Service } from '../../lib/services';
 
@@ -345,7 +370,9 @@ const sectionHeading = 'text-sm font-bold uppercase tracking-wider text-slate-60
       const originalTotals = totalEls.map((el) => el.innerHTML);
 
       const INVOICE_LABEL = button.textContent ?? '';
-      const CARD_LABEL = 'Continue to secure payment';
+      const CARD_LABEL = `Continue to ${PAYMENT_PROVIDER}`;
+      const cardNote = document.getElementById('book-card-note');
+      const termsTotal = form.querySelector<HTMLElement>('[data-terms-total]') as HTMLElement;
       const MAIL = '<a href="mailto:info@resultsmatrix.com" class="font-semibold underline underline-offset-2">info@resultsmatrix.com</a>';
       const orgLabel = (org: OrgType) => ORG_TYPES.find((o) => o.value === org)?.short ?? '';
 
@@ -369,6 +396,8 @@ const sectionHeading = 'text-sm font-bold uppercase tracking-wider text-slate-60
           else el.innerHTML = originalTotals[i];
         });
         button.textContent = method() === 'card' ? CARD_LABEL : INVOICE_LABEL;
+        if (cardNote) cardNote.hidden = method() !== 'card';
+        termsTotal.textContent = total === null ? '' : `Total: ${formatMoney(total, data.currency)}${data.recurring ? ' a month' : ''}`;
       }
 
       form.addEventListener('change', sync);
@@ -405,6 +434,8 @@ const sectionHeading = 'text-sm font-bold uppercase tracking-wider text-slate-60
             org_type: getOrgType(),
             addon_ids: addonIds().join(','),
             payment_method: chosen === 'card' ? 'card' : 'Bank transfer/invoice',
+            terms_accepted: value('terms_accepted'),
+            terms_version: CONSULTATION_TERMS_VERSION,
           },
           `Consultations: ${data.name}`,
           { marketingConsent: value('marketing_consent') === 'on' },
