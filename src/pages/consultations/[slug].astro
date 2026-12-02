@@ -16,7 +16,7 @@ import { crmEnabled } from '../../lib/crm';
 import { PAYMENT_PROVIDER } from '../../lib/site';
 import { loadServices } from '../../lib/services-feed';
 import { deliveryLabel, formatMoney, pricesDiffer } from '../../lib/services';
-import { isSprintSlug, legacyRedirects } from '../../lib/year-end';
+import { isSprintSlug, legacyRedirects, sprintPagePath } from '../../lib/year-end';
 
 export async function getStaticPaths() {
   const { services, currency } = await loadServices();
@@ -28,6 +28,9 @@ export async function getStaticPaths() {
 const { service: found, currency, redirectTo } = Astro.props;
 if (!found) return Astro.redirect(`/consultations/${redirectTo}/`, 301);
 const service = found;
+// A year-end sprint is sold on its own page, under its own terms.
+const sprintPage = sprintPagePath((await loadServices()).services, service.slug);
+if (sprintPage) return Astro.redirect(sprintPage, 301);
 
 // Card needs the CRM (it starts the checkout), an explicit switch, and a fixed price.
 // Year-end sprints are never paid by card: a card cannot take the 50% deposit.

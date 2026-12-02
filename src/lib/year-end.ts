@@ -60,6 +60,18 @@ export function isSprintSlug(slug: string): boolean {
 }
 
 /**
+ * Where a sprint is sold. While the sprint page exists, the sprint's own service address sends
+ * visitors there, so they see the sprint terms, dates and questions and not the general booking
+ * page. Null for any other service, and when the sprint page is not built.
+ */
+export function sprintPagePath(services: readonly Service[], slug: string): string | null {
+  const sprints = findSprints(services);
+  if (!sprints) return null;
+  const key = SPRINT_ORDER.find((k) => SPRINT_SLUGS[k] === slug);
+  return key ? `/year-end-closeout/?sprint=${encodeURIComponent(sprints[key].id)}` : null;
+}
+
+/**
  * The booking address, if it is a usable https link. Anything else (unset, relative, a
  * javascript: link) falls back to the contact page with the subject filled in.
  */

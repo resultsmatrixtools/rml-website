@@ -4,7 +4,7 @@
 // (lib/year-end-form.ts), so a stale build never shows a closed date as available.
 import { DATES_NOTE } from '../../lib/year-end-copy';
 import { SPRINT_ORDER } from '../../lib/year-end';
-import { cutoffInstant, formatShortDate, isOpen, rowFor, WINDOWS, type SprintKey } from '../../lib/year-end-dates';
+import { cutoffInstant, formatShortDate, isOpen, LATER_WINDOW_NOTE, rowFor, WINDOWS, type SprintKey } from '../../lib/year-end-dates';
 
 interface Props {
   names: Record<SprintKey, string>;
@@ -28,19 +28,24 @@ const now = new Date();
               <p class="px-4 pt-4 text-base font-bold text-brand-950 md:py-4">{names[key]}</p>
               {WINDOWS.map((w) => {
                 const row = rowFor(key, w.key);
+                // No date in this window: point to January until January's own date has gone.
+                const later = row ? undefined : rowFor(key, 'january');
+                const cell = row ?? later;
                 return (
                   <div class="px-4 py-3 text-sm text-slate-800 md:border-l md:border-slate-200 md:py-4">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-600 md:hidden">{w.label}</p>
-                    {!row ? (
-                      <p class="text-slate-600">Booked for the January window</p>
-                    ) : (
-                      <p data-date-cell data-cutoff={cutoffInstant(row.kickoffBy).toISOString()} data-closed={!isOpen(row, now)}>
-                        <span data-open>
-                          {w.key === 'january' ? 'Start' : 'Kick off by'} <strong>{formatShortDate(row.kickoffBy)}</strong>
-                          <span aria-hidden="true"> → </span> receive <strong>{formatShortDate(row.deliveryBy)}</strong>
-                        </span>
+                    {cell && (
+                      <p data-date-cell data-cutoff={cutoffInstant(cell.kickoffBy).toISOString()} data-closed={!isOpen(cell, now)}>
+                        {row ? (
+                          <span data-open>
+                            {w.key === 'january' ? 'Start' : 'Kick off by'} <strong>{formatShortDate(row.kickoffBy)}</strong>
+                            <span aria-hidden="true"> → </span> receive <strong>{formatShortDate(row.deliveryBy)}</strong>
+                          </span>
+                        ) : (
+                          <span data-open class="text-slate-600">{LATER_WINDOW_NOTE}</span>
+                        )}
                         <span data-closed-note class="text-slate-600">
-                          This date has passed. Ask about the next available date.
+                          {row ? w.passed : WINDOWS.find((x) => x.key === 'january')!.passed}
                         </span>
                       </p>
                     )}

@@ -22,10 +22,24 @@ export interface DateRow {
   deliveryBy: string;
 }
 
-export const WINDOWS: readonly { key: WindowKey; label: string; note: string }[] = [
-  { key: 'december', label: 'Delivery by Friday 18 December', note: 'Kick off by the date shown.' },
-  { key: 'january', label: 'January window, starting Monday 4 January 2027', note: 'Kickoff from 4 January.' },
+export const WINDOWS: readonly { key: WindowKey; label: string; note: string; passed: string }[] = [
+  {
+    key: 'december',
+    label: 'Delivery by Friday 18 December',
+    note: 'Kick off by the date shown.',
+    passed: 'This date has passed. Ask about the next available date.',
+  },
+  {
+    key: 'january',
+    label: 'January window, starting Monday 4 January 2027',
+    note: 'Kickoff from 4 January.',
+    // The season runs to 31 January, so after the window opens there is still work to book.
+    passed: 'Ask us for the next available date.',
+  },
 ];
+
+/** Shown where a sprint has no December date but its January date is still to come. */
+export const LATER_WINDOW_NOTE = 'Available from the January window';
 
 export const DATE_ROWS: readonly DateRow[] = [
   { sprint: 'report-finish', window: 'december', kickoffBy: '2026-12-11', deliveryBy: '2026-12-18' },

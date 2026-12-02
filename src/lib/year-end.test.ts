@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   composeRequestMessage, criticalFriend, findSprints, fitCallUrl, FIT_CALL_FALLBACK, isSprintSlug,
-  legacyRedirects, MESSAGE_LIMIT, type SprintRequest,
+  legacyRedirects, MESSAGE_LIMIT, sprintPagePath, type SprintRequest,
 } from './year-end.ts';
-import { cutoffInstant, DATE_ROWS, formatShortDate, isOpen, nextOpenRow, rowFor } from './year-end-dates.ts';
+import { cutoffInstant, DATE_ROWS, formatShortDate, isOpen, nextOpenRow, rowFor, WINDOWS } from './year-end-dates.ts';
 import type { Service } from './services.ts';
 
 const svc = (slug: string, over: Partial<Service> = {}): Service => ({
@@ -29,6 +29,23 @@ describe('findSprints (feed gating)', () => {
     const list = three();
     list[1] = svc('report-and-evidence', { quoted: true, price: null });
     assert.equal(findSprints(list), null);
+  });
+});
+
+describe('sprintPagePath', () => {
+  it('sends a sprint to the sprint page with that sprint chosen', () => {
+    assert.equal(sprintPagePath(three(), 'report-and-evidence'), '/year-end-closeout/?sprint=report-and-evidence');
+  });
+  it('leaves other services where they are', () => assert.equal(sprintPagePath([svc('other'), ...three()], 'other'), null));
+  it('does nothing while the sprint page is not built', () => {
+    assert.equal(sprintPagePath(three().slice(0, 2), 'report-finish'), null);
+  });
+});
+
+describe('passed-date wording', () => {
+  it('does not tell January visitors that the window has gone', () => {
+    const january = WINDOWS.find((w) => w.key === 'january')!;
+    assert.equal(january.passed, 'Ask us for the next available date.');
   });
 });
 

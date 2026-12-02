@@ -14,7 +14,9 @@ export default defineConfig({
       // The privacy policy carries no search intent and the tag archives are
       // thin duplicates of the blog index — both stay crawlable but out of
       // the sitemap so it advertises only pages worth ranking.
-      filter: (page) => !/\/(privacy|blog\/tags|consultations\/widget-test)\//.test(page),
+      // The year-end sprint service addresses only forward to /year-end-closeout/.
+      filter: (page) =>
+        !/\/(privacy|blog\/tags|consultations\/(widget-test|report-finish|report-and-evidence|closeout-and-next-quarter))\//.test(page),
     }),
   ],
   vite: {
