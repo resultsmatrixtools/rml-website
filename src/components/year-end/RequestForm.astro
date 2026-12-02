@@ -1,0 +1,141 @@
+---
+// The sprint request form. It posts through the same CRM path as a consultation booking, with the
+// service id and organization type. The extra answers are composed into the message field
+// (lib/year-end.ts). No price is sent and there is no card option: sprints are paid by invoice.
+import MarketingConsent from '../MarketingConsent.astro';
+import { crmEnabled } from '../../lib/crm';
+import { DRAFT_OPTIONS, FUNDING_OPTIONS, SENSITIVE_WARNING } from '../../lib/year-end-copy';
+import { ORG_TYPES, type Service } from '../../lib/services';
+import { SPRINT_ORDER } from '../../lib/year-end';
+import type { SprintKey } from '../../lib/year-end-dates';
+
+interface Props {
+  sprints: Record<SprintKey, Service>;
+}
+const { sprints } = Astro.props;
+
+const input =
+  'mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400 transition-all duration-150 focus:border-accent-600 focus:outline-hidden focus:ring-2 focus:ring-accent-600/20';
+const label = 'block text-sm font-semibold text-brand-950';
+---
+
+{
+  !crmEnabled ? (
+    <p class="border border-slate-300 bg-white p-5 text-sm leading-relaxed text-slate-700">
+      Requests are not open on this version of the site. Please email
+      <a href="mailto:info@resultsmatrix.com" class="font-semibold text-accent-700 underline underline-offset-2">info@resultsmatrix.com</a>
+      and name the sprint.
+    </p>
+  ) : (
+    <div class="border border-slate-200 bg-white p-6 sm:p-8">
+      <div id="ye-success" hidden tabindex="-1" role="status" class="rounded-lg border border-accent-200 bg-accent-50/60 p-6 focus:outline-hidden">
+        <h3 class="text-base font-bold text-brand-950">Request received. Thank you.</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-700">
+          We will reply within one business day to confirm a time for your 20-minute fit call, then send a one-page answer:
+          what we can finish, by when, the price, and anything missing.
+        </p>
+      </div>
+
+      <form id="ye-form" class="grid gap-5 sm:grid-cols-2" hidden>
+        <div class="sm:col-span-2">
+          <label for="ye-sprint" class={label}>Sprint</label>
+          <select id="ye-sprint" name="sprint" required class={input}>
+            {SPRINT_ORDER.map((key) => <option value={sprints[key].id}>{sprints[key].name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="ye-org-type" class={label}>Organization type</label>
+          <select id="ye-org-type" name="org_type" class={input}>
+            {ORG_TYPES.map((o) => <option value={o.value}>{o.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="ye-deadline" class={label}>Submission deadline</label>
+          <input id="ye-deadline" name="deadline" type="date" required class={input} />
+        </div>
+        <div>
+          <label for="ye-name" class={label}>Your name</label>
+          <input id="ye-name" name="name" type="text" required autocomplete="name" class={input} />
+        </div>
+        <div>
+          <label for="ye-email" class={label}>Work email</label>
+          <input id="ye-email" name="email" type="email" required autocomplete="email" spellcheck="false" class={input} />
+        </div>
+        <div>
+          <label for="ye-organization" class={label}>Organization</label>
+          <input id="ye-organization" name="organization" type="text" required autocomplete="organization" placeholder="Name to appear on the invoice" class={input} />
+        </div>
+        <div>
+          <label for="ye-country" class={label}>Country</label>
+          <input id="ye-country" name="country" type="text" required autocomplete="country-name" class={input} />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="ye-phone" class={label}>Phone</label>
+          <input id="ye-phone" name="phone" type="tel" required autocomplete="tel" class={input} />
+        </div>
+        <div>
+          <label for="ye-draft" class={label}>Draft available?</label>
+          <select id="ye-draft" name="draft" required class={input}>
+            <option value="">Choose one</option>
+            {DRAFT_OPTIONS.map((o) => <option>{o}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="ye-draft-length" class={label}>Draft length (optional)</label>
+          <input id="ye-draft-length" name="draft_length" type="text" maxlength="80" placeholder="e.g. about 18 pages" class={input} />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="ye-funding" class={label}>Funding for this work</label>
+          <select id="ye-funding" name="funding" required class={input}>
+            <option value="">Choose one</option>
+            {FUNDING_OPTIONS.map((o) => <option>{o}</option>)}
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="ye-output" class={label}>Output and reader</label>
+          <input id="ye-output" name="output" type="text" maxlength="400" placeholder="e.g. annual report to a foundation" class={input} />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="ye-period" class={label}>Reporting period and template</label>
+          <input id="ye-period" name="period" type="text" maxlength="400" placeholder="e.g. Jan–Dec 2026, donor template" class={input} />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="ye-closures" class={label}>Your office closures (optional)</label>
+          <input id="ye-closures" name="closures" type="text" maxlength="400" placeholder="e.g. 21 Dec – 4 Jan" class={input} />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="ye-notes" class={label}>Anything else we should know? (optional)</label>
+          <textarea id="ye-notes" name="notes" rows="3" maxlength="1500" class={input}></textarea>
+          <p class="mt-2 text-sm leading-relaxed text-slate-700">{SENSITIVE_WARNING}</p>
+        </div>
+
+        <MarketingConsent id="ye-consent" class="sm:col-span-2" />
+
+        <div class="hidden" aria-hidden="true">
+          <label for="ye-website">Website</label>
+          <input id="ye-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="sm:col-span-2 pt-1">
+          <p id="ye-error" hidden role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm leading-relaxed text-red-900"></p>
+          <div id="ye-turnstile" class="mb-4"></div>
+          <button id="ye-submit" type="submit" class="press rounded-lg bg-brand-800 px-7 py-3 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60">
+            Send request
+          </button>
+          <p class="mt-3 text-xs text-slate-600">
+            We reply within one business day. We handle your details in line with our
+            <a href="/privacy/" class="font-medium text-accent-700 underline underline-offset-2 hover:text-accent-800">privacy policy</a>.
+          </p>
+        </div>
+      </form>
+
+      <noscript>
+        <p class="mt-6 rounded-lg border border-slate-300 bg-slate-50 p-4 text-sm leading-relaxed text-slate-700">
+          This form needs JavaScript to send your details securely. With it disabled, please email
+          <a href="mailto:info@resultsmatrix.com?subject=CLOSEOUT%20-%20Year%20End%20Sprint" class="font-semibold text-accent-700 underline underline-offset-2">info@resultsmatrix.com</a>
+          and name the sprint.
+        </p>
+      </noscript>
+    </div>
+  )
+}

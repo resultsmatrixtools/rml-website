@@ -8,6 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CtaBand from '../components/CtaBand.astro';
 import MatrixMotif from '../components/MatrixMotif.astro';
 import FactsStrip from '../components/FactsStrip.astro';
+import YearEndPanel from '../components/year-end/YearEndPanel.astro';
 import { organizationSchema, webSiteSchema } from '../lib/schema';
 
 // Shared by the meta description and the Organization node so search results
@@ -117,6 +118,9 @@ const areas = [
       </div>
     </div>
   </section>
+
+  <!-- Year-end sprint promotion: appears only while the sprints are in the CRM feed -->
+  <YearEndPanel />
 
   <!-- Facts strip — client-cleared figures only -->
   <section aria-label="Experience at a glance" class="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:pt-14">

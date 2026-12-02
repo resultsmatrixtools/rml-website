@@ -1,0 +1,69 @@
+---
+// Delivery dates per sprint. Dates come from lib/year-end-dates.ts. A passed date renders as
+// closed here at build time, and the page script re-checks it in the visitor's browser
+// (lib/year-end-form.ts), so a stale build never shows a closed date as available.
+import { DATES_NOTE } from '../../lib/year-end-copy';
+import { SPRINT_ORDER } from '../../lib/year-end';
+import { cutoffInstant, formatShortDate, isOpen, LATER_WINDOW_NOTE, rowFor, WINDOWS, type SprintKey } from '../../lib/year-end-dates';
+
+interface Props {
+  names: Record<SprintKey, string>;
+}
+const { names } = Astro.props;
+const now = new Date();
+---
+
+<section id="dates" class="scroll-mt-24 border-b border-slate-200" aria-labelledby="dates-heading">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-14">
+    <h2 id="dates-heading" class="text-2xl font-bold tracking-tight text-brand-950 sm:text-3xl">Pick your delivery date</h2>
+    <div class="mt-6 border border-slate-200">
+      <div class="hidden grid-cols-[minmax(0,1.2fr)_repeat(2,minmax(0,1fr))] border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600 md:grid">
+        <p class="px-4 py-3">Sprint</p>
+        {WINDOWS.map((w) => <p class="border-l border-slate-200 px-4 py-3">{w.label}</p>)}
+      </div>
+      <ul class="divide-y divide-slate-200">
+        {
+          SPRINT_ORDER.map((key) => (
+            <li class="grid md:grid-cols-[minmax(0,1.2fr)_repeat(2,minmax(0,1fr))]">
+              <p class="px-4 pt-4 text-base font-bold text-brand-950 md:py-4">{names[key]}</p>
+              {WINDOWS.map((w) => {
+                const row = rowFor(key, w.key);
+                // No date in this window: point to January until January's own date has gone.
+                const later = row ? undefined : rowFor(key, 'january');
+                const cell = row ?? later;
+                return (
+                  <div class="px-4 py-3 text-sm text-slate-800 md:border-l md:border-slate-200 md:py-4">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-600 md:hidden">{w.label}</p>
+                    {cell && (
+                      <p data-date-cell data-cutoff={cutoffInstant(cell.kickoffBy).toISOString()} data-closed={!isOpen(cell, now)}>
+                        {row ? (
+                          <span data-open>
+                            {w.key === 'january' ? 'Start' : 'Kick off by'} <strong>{formatShortDate(row.kickoffBy)}</strong>
+                            <span aria-hidden="true"> → </span> receive <strong>{formatShortDate(row.deliveryBy)}</strong>
+                          </span>
+                        ) : (
+                          <span data-open class="text-slate-600">{LATER_WINDOW_NOTE}</span>
+                        )}
+                        <span data-closed-note class="text-slate-600">
+                          {row ? w.passed : WINDOWS.find((x) => x.key === 'january')!.passed}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <p class="mt-4 max-w-3xl text-sm leading-relaxed text-slate-600">{DATES_NOTE}</p>
+  </div>
+</section>
+
+<style>
+  [data-date-cell][data-closed='false'] [data-closed-note],
+  [data-date-cell][data-closed='true'] [data-open] {
+    display: none;
+  }
+</style>

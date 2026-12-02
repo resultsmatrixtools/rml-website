@@ -1,0 +1,30 @@
+---
+// Home-page promotion for the sprint season. Renders nothing unless the CRM feed lists all three
+// sprints, the same rule as the page itself, so it vanishes when the sprints are switched off.
+import { loadServices } from '../../lib/services-feed';
+import { formatMoney } from '../../lib/services';
+import { findSprints, SPRINT_ORDER } from '../../lib/year-end';
+
+const { services, currency } = await loadServices();
+const sprints = findSprints(services);
+const from = sprints ? Math.min(...SPRINT_ORDER.map((k) => sprints[k].price!.ngo)) : 0;
+---
+
+{
+  sprints && (
+    <section aria-labelledby="year-end-panel" class="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:pt-14">
+      <div class="flex flex-col gap-6 border border-slate-200 border-l-4 border-l-accent-600 bg-white p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-wider text-accent-700">Year-end sprints</p>
+          <h2 id="year-end-panel" class="mt-1 text-2xl font-bold tracking-tight text-brand-950">Year-end report still unfinished?</h2>
+          <p class="mt-2 font-serif text-lg leading-relaxed text-slate-700">
+            Get it finished, checked against your donor's requirements and backed by evidence. From {formatMoney(from, currency)} for NGOs.
+          </p>
+        </div>
+        <a href="/year-end-closeout/" class="press shrink-0 rounded bg-brand-800 px-6 py-3 text-center text-sm font-semibold text-white hover:bg-brand-700">
+          See sprints and dates
+        </a>
+      </div>
+    </section>
+  )
+}

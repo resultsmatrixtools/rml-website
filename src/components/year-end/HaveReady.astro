@@ -1,0 +1,31 @@
+---
+// "Have these ready", one collapsible list per sprint.
+import { READY_COMMON, READY_FOOTNOTE, SPRINTS } from '../../lib/year-end-copy';
+import type { Service } from '../../lib/services';
+import type { SprintKey } from '../../lib/year-end-dates';
+
+interface Props {
+  sprints: Record<SprintKey, Service>;
+}
+const { sprints } = Astro.props;
+---
+
+<div class="space-y-3">
+  {
+    SPRINTS.map((copy) => (
+      <details class="group border border-slate-200 bg-white">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-bold text-brand-950 [&::-webkit-details-marker]:hidden">
+          {sprints[copy.key].name}
+          <span aria-hidden="true" class="text-slate-500 transition-transform group-open:rotate-90">▸</span>
+        </summary>
+        <ul class="list-disc space-y-1.5 border-t border-slate-200 px-5 py-4 pl-10 text-sm leading-relaxed text-slate-800 marker:text-slate-400">
+          {copy.ready.map((item) => <li>{item}</li>)}
+        </ul>
+      </details>
+    ))
+  }
+  <ul class="list-disc space-y-1.5 pl-5 pt-2 text-sm leading-relaxed text-slate-800 marker:text-slate-400">
+    {READY_COMMON.map((item) => <li>{item}</li>)}
+  </ul>
+  <p class="text-sm leading-relaxed text-slate-600">{READY_FOOTNOTE}</p>
+</div>
