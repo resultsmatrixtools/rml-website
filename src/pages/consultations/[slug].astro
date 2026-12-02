@@ -34,7 +34,9 @@ if (sprintPage) return Astro.redirect(sprintPage, 301);
 
 // Card needs the CRM (it starts the checkout), an explicit switch, and a fixed price.
 // Year-end sprints are never paid by card: a card cannot take the 50% deposit.
-const cardOffered = crmEnabled && import.meta.env.PUBLIC_ONLINE_PAYMENT === 'true' && !service.quoted && !isSprintSlug(service.slug);
+// TEMPORARY: the live payment test page offers card while the switch is still off. Remove after the test.
+const cardSwitchedOn = import.meta.env.PUBLIC_ONLINE_PAYMENT === 'true' || service.slug === 'test-consultation';
+const cardOffered = crmEnabled && cardSwitchedOn && !service.quoted && !isSprintSlug(service.slug);
 const differs = pricesDiffer(service);
 
 const clientData = {
