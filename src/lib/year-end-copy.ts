@@ -1,20 +1,16 @@
 /**
  * Public wording for the year-end sprint page. Names and prices are NOT here: they come from the
- * CRM feed. The statements that are still being confirmed (tax, tools, terms) are collected at
- * the top so each can be changed in one place.
+ * CRM feed. Statements that may change (office closure, tools) are collected at the top so each
+ * can be changed in one place.
  */
 import type { SprintKey } from './year-end-dates';
 
-// ── still being confirmed: change here ───────────────────────────────────────
+// ── may change: edit here ────────────────────────────────────────────────────
 
-/** Tax rule for sprints. Confirm before the season opens. */
-export const TAX_STATEMENT = "Sprint prices include any taxes shown on RML's invoice.";
+export const CLOSURE_STATEMENT = 'Our offices are closed from 24 December to 3 January.';
 
 /** Use of software and AI tools on client files. No claim either way: the written scope decides. */
 export const TOOLS_STATEMENT = 'Any tools used on your files are agreed in the written scope before work starts.';
-
-export const TERMS_DRAFT_NOTICE =
-  'Draft terms. The terms in your written scope apply, and these may be refined before the season opens.';
 
 export const FIT_CALL_LABEL = 'Book a free 20-minute fit call';
 export const PAGE_TITLE = 'Year End Reporting and Closeout Support';
@@ -30,8 +26,7 @@ export const HERO = {
   proof: 'Written answer within one business day of your fit call.',
 };
 
-export const DATES_NOTE =
-  'Dates are confirmed in writing once the scope is agreed, payment terms are met and your files are usable.';
+export const DATES_NOTE = `${CLOSURE_STATEMENT} Dates are confirmed in writing once the scope is agreed, payment terms are met and your files are usable.`;
 
 export interface SprintCopy {
   key: SprintKey;
@@ -150,10 +145,6 @@ export const TERMS: { title: string; body: string }[] = [
   {
     title: 'Purchase orders',
     body: 'Work may start on a purchase order accepted by RML in writing, for established institutions.',
-  },
-  {
-    title: 'Taxes',
-    body: TAX_STATEMENT,
   },
   {
     title: 'Dates',
