@@ -6,16 +6,16 @@ import { loadServices } from '../lib/services-feed';
 import { findSprints } from '../lib/year-end';
 
 const navItems = [
-  { href: '/services/', label: 'Services' },
-  { href: '/work/', label: 'Work' },
   { href: '/about/', label: 'About' },
+  { href: '/services/', label: 'Services' },
+  { href: '/consultations/', label: 'Consultations' },
   { href: '/blog/', label: 'Blog' },
   { href: '/resources/', label: 'Resources' },
-  { href: '/consultations/', label: 'Consultations' },
 ];
 
 // Seasonal link: present only while the three year-end sprints are in the CRM feed.
-if (findSprints((await loadServices()).services)) navItems.push({ href: '/year-end-closeout/', label: 'Year End Support' });
+// It sits between Services and Consultations.
+if (findSprints((await loadServices()).services)) navItems.splice(2, 0, { href: '/year-end-closeout/', label: 'Year End Support' });
 
 const serviceItems = [
   { href: '/services/strategy-advisory/', label: 'Strategy & Advisory' },
@@ -47,7 +47,7 @@ const isActive = (href: string) =>
     <nav class="hidden items-center gap-1 lg:flex" aria-label="Main">
       {
         navItems.map((item) => {
-          if (item.href === '/services') {
+          if (item.href === '/services/') {
             return (
               <div class="relative group/dropdown">
                 <a
@@ -146,7 +146,7 @@ const isActive = (href: string) =>
             >
               {item.label}
             </a>
-            {item.href === '/services' &&
+            {item.href === '/services/' &&
               serviceItems.map((sub) => (
                 <a
                   href={sub.href}
